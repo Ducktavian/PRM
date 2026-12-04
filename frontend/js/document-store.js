@@ -13,6 +13,10 @@ function announceDirty() {
     window.dispatchEvent(new CustomEvent('prm:dirtychange', { detail: { dirty } }));
 }
 
+function criticalError(message) {
+    return Object.assign(new Error(message), { critical: true });
+}
+
 function copyDocument(document) {
     return JSON.parse(JSON.stringify(document));
 }
@@ -61,7 +65,7 @@ function persistState(state) {
             JSON.stringify(state)
         );
     } catch (error) {
-        throw new Error(
+        throw criticalError(
             "Unable to save the working draft in this browser tab."
         );
     }
@@ -184,7 +188,7 @@ export function closeDocument() {
     try {
         window.sessionStorage.removeItem(STORAGE_KEY);
     } catch (error) {
-        throw new Error(
+        throw criticalError(
             "Unable to clear the working draft from this browser tab."
         );
     }

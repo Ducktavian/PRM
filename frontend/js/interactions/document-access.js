@@ -11,7 +11,7 @@ try {
 }
 
 export function getDocument() {
-    if (loadError) throw new Error('Document editing is unavailable. Please reload after the document tools are installed.');
+    if (loadError) throw Object.assign(new Error('Document editing is unavailable. Please reload after the document tools are installed.'), { critical: true });
     return store.getDocument();
 }
 
