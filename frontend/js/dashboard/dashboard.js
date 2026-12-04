@@ -2,7 +2,7 @@
 import { summarizeDocument } from '../interactions/model.js';
 import { createDocument, openDocument } from '../api.js';
 import { setDocument } from '../document-store.js';
-import { showToast } from '../toast.js';
+import { showErrorToast, dismissToasts } from '../toast.js';
 
 const emptyPanel = document.getElementById('dashboard-empty-state');
 const dashboardGrid = document.querySelector('.dashboard-grid');
@@ -224,8 +224,9 @@ async function startDocument(loadDocument, errorTitle) {
         const { document: doc, filename } = await loadDocument();
         setDocument(doc, filename);
         render();
+        dismissToasts('load-document');
     } catch (error) {
-        showToast(error.message, { type: 'error', title: errorTitle });
+        showErrorToast(error, { title: errorTitle, action: 'load-document' });
     } finally {
         fileButtons.forEach(button => { button.disabled = false; });
     }

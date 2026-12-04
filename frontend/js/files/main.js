@@ -1,4 +1,4 @@
-import { showToast, notifyStoreError } from '../toast.js';
+import { showToast, showErrorToast, notifyStoreError } from '../toast.js';
 import {
     createDocument,
     openDocument,
@@ -54,7 +54,7 @@ function setBusy(value) {
     document.querySelector('main').setAttribute('aria-busy', String(value));
 }
 
-async function runOperation(action) {
+async function runOperation(actionId, action) {
     if (busy) return;
     const version = ++operationVersion;
     const isCurrent = () => version === operationVersion;
@@ -62,7 +62,7 @@ async function runOperation(action) {
     try { await action(isCurrent); }
     catch (error) {
         if (isCurrent()) {
-            showToast(error.message, { type: 'error', title: 'File action failed' });
+            showErrorToast(error, { title: 'File action failed', action: actionId });
         }
     } finally { if (isCurrent()) setBusy(false); }
 }
@@ -75,11 +75,11 @@ function countNestedRecords(people, key) {
     }, 0);
 }
 
-function updateFileInformation(message = "") {
+function updateFileInformation(message = "", action = "") {
     const currentDocument = getDocument();
     downloadBackupButton.disabled = closeFileButton.disabled = busy || !currentDocument;
     notifyStoreError(getStoreError());
-    if (message) showToast(message, { duration: 5000 });
+    if (message) showToast(message, { duration: 5000, action });
 
     if (!currentDocument) {
         currentFileNameElement.textContent = "No file open";
@@ -119,11 +119,11 @@ chooseFileButton.addEventListener("click", function () {
 });
 
 async function openChosenFile(file) {
-    await runOperation(async isCurrent => {
+    await runOperation("load-document", async isCurrent => {
         const document = await openDocument(file);
         if (!isCurrent()) return;
         setDocument(document, file.name);
-        updateFileInformation("File opened");
+        updateFileInformation("File opened", "load-document");
         replaceFileModal.style.display = "none";
         pendingFile = null;
     });
@@ -170,11 +170,11 @@ createModalCancelButton.addEventListener("click", function () {
 });
 
 createModalConfirmButton.addEventListener("click", async function () {
-    await runOperation(async isCurrent => {
+    await runOperation("load-document", async isCurrent => {
         const document = await createDocument();
         if (!isCurrent()) return;
         setDocument(document, "relm-personal-network.json");
-        updateFileInformation("New file created");
+        updateFileInformation("New file created", "load-document");
 
         createNewFileModal.style.display = "none";
     });
@@ -185,16 +185,17 @@ downloadBackupButton.addEventListener("click", async function () {
     const document = getDocument();
 
     if (!document) {
-        showToast(getStoreError() || 'Open a file before downloading a copy.', { type: getStoreError() ? 'error' : 'info' });
+        if (getStoreError()) notifyStoreError(getStoreError(), { repeat: true });
+        else showToast('Open a file before downloading a copy.', { type: 'info' });
         return;
     }
 
     const filename = getFilename();
-    await runOperation(async isCurrent => {
+    await runOperation("download-backup", async isCurrent => {
         await downloadDocument(document, filename, isCurrent);
         if (!isCurrent()) return;
         markDownloaded(document, filename);
-        updateFileInformation("Backup downloaded");
+        updateFileInformation("Backup downloaded", "download-backup");
     });
 });
 
@@ -207,9 +208,9 @@ closeModalCancelButton.addEventListener("click", function () {
 });
 
 closeModalConfirmButton.addEventListener("click", async function () {
-    await runOperation(async () => {
+    await runOperation("close-file", async () => {
         closeDocument();
-        updateFileInformation('File closed');
+        updateFileInformation('File closed', "close-file");
         closeFileModal.style.display = "none";
     });
 });

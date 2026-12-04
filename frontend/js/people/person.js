@@ -2,7 +2,7 @@ import { getDocument, readDocument, updateDocument, peopleURL, navigateWithinApp
 import { getFullName, formatLocation, renderSafeAvatar, renderCategoryBadge, formatDate, parseDate, renderTags, escapeHTML, renderReminder } from './helpers.js';
 import { requirePerson, deletePerson, requireReminder, saveReminder } from './models.js';
 import { initPersonModal } from './person-modal.js';
-import { showToast, toastAfterNavigation } from '../toast.js';
+import { showToast, showErrorToast, dismissToasts, toastAfterNavigation } from '../toast.js';
 const personId = new URLSearchParams(location.search).get('id');
 const select = selector => document.querySelector(selector);
 const text = (selector, value) => { select(selector).textContent = value ?? ''; };
@@ -60,10 +60,14 @@ function render() {
 }
 function documentButtons() { return document.querySelectorAll('[data-edit-person], [data-delete-person], [data-add-reminder]'); }
 function documentTitle(person) { document.title = person ? `${getFullName(person)} | RELM` : 'Person unavailable | RELM'; }
-async function commit(mutator, success = render, error = pageError, message = 'Changes saved to this file.') {
+async function commit(mutator, success = render, error = pageError, message = 'Changes saved to this file.', action = '') {
     error.textContent = '';
-    try { await updateDocument(mutator); success(); if (message) showToast(message); return true; }
-    catch (failure) { showToast(failure.message, { type: 'error', title: 'Could not save changes' }); return false; }
+    try {
+        await updateDocument(mutator); success();
+        if (message) showToast(message, { action }); else if (action) dismissToasts(action);
+        return true;
+    }
+    catch (failure) { showErrorToast(failure, { title: 'Could not save changes', action }); return false; }
 }
 const modal = initPersonModal(render);
 select('[data-edit-person]').addEventListener('click', () => modal.openEdit(current()));
@@ -71,7 +75,7 @@ select('[data-delete-person]').addEventListener('click', () => { location.hash =
 select('#delete-person-modal .delete-confirm').addEventListener('click', async event => {
     const button = event.currentTarget;
     button.disabled = true;
-    await commit(document => deletePerson(document, personId), () => { toastAfterNavigation('Person deleted.'); navigateWithinApp(peopleURL()); }, select('#delete-person-error'), null);
+    await commit(document => deletePerson(document, personId), () => { toastAfterNavigation('Person deleted.'); navigateWithinApp(peopleURL()); }, select('#delete-person-error'), null, `delete-person:${personId}`);
     button.disabled = false;
 });
 function openReminder(id = null) {
@@ -95,7 +99,7 @@ for (const overlay of document.querySelectorAll('#add-reminder-modal, #edit-remi
         button.disabled = true;
         const id = overlay.id === 'add-reminder-modal' ? null : reminderId;
         const values = Object.fromEntries(new FormData(form));
-        await commit(document => { saveReminder(requirePerson(document, personId), values, id); }, () => { location.hash = ''; render(); }, overlay.querySelector('[role="alert"]'), id === null ? 'Reminder added.' : 'Reminder updated.');
+        await commit(document => { saveReminder(requirePerson(document, personId), values, id); }, () => { location.hash = ''; render(); }, overlay.querySelector('[role="alert"]'), id === null ? 'Reminder added.' : 'Reminder updated.', `save-reminder:${id ?? 'new'}`);
         button.disabled = false;
     });
 }
@@ -116,7 +120,7 @@ select('[data-person-reminders]').addEventListener('change', async event => {
     if (!checkbox) return;
     const completed = checkbox.checked;
     checkbox.disabled = true;
-    const success = await commit(document => { requireReminder(requirePerson(document, personId), checkbox.dataset.completeReminder).completed = completed; }, render, pageError, completed ? 'Reminder completed.' : 'Reminder marked as incomplete.');
+    const success = await commit(document => { requireReminder(requirePerson(document, personId), checkbox.dataset.completeReminder).completed = completed; }, render, pageError, completed ? 'Reminder completed.' : 'Reminder marked as incomplete.', `complete-reminder:${checkbox.dataset.completeReminder}`);
     if (!success) { checkbox.checked = !completed; checkbox.disabled = false; }
 });
 select('#delete-reminder-modal .delete-confirm').addEventListener('click', async event => {
@@ -126,7 +130,7 @@ select('#delete-reminder-modal .delete-confirm').addEventListener('click', async
     await commit(document => {
         const person = requirePerson(document, personId), reminder = requireReminder(person, id);
         person.reminders.splice(person.reminders.indexOf(reminder), 1);
-    }, () => { location.hash = ''; reminderId = null; render(); }, select('#delete-reminder-error'), 'Reminder deleted.');
+    }, () => { location.hash = ''; reminderId = null; render(); }, select('#delete-reminder-error'), 'Reminder deleted.', `delete-reminder:${id}`);
     button.disabled = false;
 });
 window.addEventListener('pageshow', render);

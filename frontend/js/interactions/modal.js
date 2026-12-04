@@ -1,4 +1,4 @@
-import { showToast } from '../toast.js';
+import { showToast, showErrorToast } from '../toast.js';
 export function initModal(onSave, onDelete) {
     const openButton = document.querySelector('.add-interaction');
     const dialog = document.getElementById('add-interaction-dialog');
@@ -26,13 +26,14 @@ export function initModal(onSave, onDelete) {
         if (deletingId === null) return;
         const button = deleteDialog.querySelector('.delete-confirm');
         button.disabled = true;
+        const action = `delete-interaction:${deletingId}`;
         try {
             await onDelete(deletingId);
             deletingId = null;
             deleteDialog.close();
-            showToast('Interaction deleted.');
+            showToast('Interaction deleted.', { action });
         } catch (error) {
-            showToast(error.message || 'Could not delete. Please try again.', { type: 'error', title: 'Could not delete interaction' });
+            showErrorToast(error, { fallback: 'Could not delete. Please try again.', title: 'Could not delete interaction', action });
         } finally { button.disabled = false; }
     });
 
@@ -70,6 +71,7 @@ export function initModal(onSave, onDelete) {
         const type = data.get('type');
         saving = true;
         saveButton.disabled = true;
+        const action = `save-interaction:${editingId ?? 'new'}`;
         try {
             await onSave({
                 personId: String(data.get('personId')),
@@ -81,9 +83,9 @@ export function initModal(onSave, onDelete) {
                 followUp: data.get('followUp').trim()
             }, editingId);
             dialog.close();
-            showToast(editingId === null ? 'Interaction added.' : 'Interaction updated.');
+            showToast(editingId === null ? 'Interaction added.' : 'Interaction updated.', { action });
         } catch (error) {
-            showToast(error.message || 'Your entries are still here. Please try again.', { type: 'error', title: 'Could not save interaction' });
+            showErrorToast(error, { fallback: 'Your entries are still here. Please try again.', title: 'Could not save interaction', action });
         } finally { saving = false; saveButton.disabled = false; }
     });
 

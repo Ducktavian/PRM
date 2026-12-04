@@ -2,7 +2,7 @@ import { updateDocument, getDocument } from './document-access.js';
 import { LOCATION_FIELDS, locationInputName } from './helpers.js';
 import { savePerson, STANDARD_CATEGORIES } from './models.js';
 import { initDialogs } from './dialogs.js';
-import { showToast } from '../toast.js';
+import { showToast, showErrorToast } from '../toast.js';
 export function initPersonModal(onSaved = () => {}) {
     initDialogs();
     const modal = document.getElementById('person-modal');
@@ -67,14 +67,15 @@ export function initPersonModal(onSaved = () => {}) {
         if (button.disabled || !form.reportValidity()) return;
         error.textContent = '';
         button.disabled = true;
+        const action = `save-person:${editingId ?? 'new'}`;
         try {
             const data = new FormData(form);
             const values = { ...Object.fromEntries(data), emails: data.getAll('email'), phones: data.getAll('phone') };
             await updateDocument(document => { savePerson(document, values, editingId); });
             location.hash = '';
             onSaved();
-            showToast(editingId === null ? 'Person added to your network.' : 'Person updated.');
-        } catch (failure) { showToast(failure.message, { type: 'error', title: 'Could not save person' }); }
+            showToast(editingId === null ? 'Person added to your network.' : 'Person updated.', { action });
+        } catch (failure) { showErrorToast(failure, { title: 'Could not save person', action }); }
         finally { button.disabled = false; }
     });
     function prepare(person = null) {
