@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="css/focus.css">
     <link rel="stylesheet" href="css/people/empty-state.css">
     <link rel="stylesheet" href="css/toast.css">
+    <link rel="stylesheet" href="css/people/profile-edit.css">
 </head>
 
 <body class="person-view-page">
@@ -37,24 +38,41 @@
             </a>
 
             <div class="header-action-buttons">
-                <button type="button" class="btn-secondary" data-edit-person disabled>
+                <button type="button" class="btn-secondary view-only" data-edit-person disabled>
                     <i class="fa-regular fa-pen-to-square"></i> Edit
                 </button>
 
-                <button type="button" class="btn-icon-danger" title="Delete" aria-label="Delete person" data-delete-person disabled>
+                <button type="button" class="btn-icon-danger view-only" title="Delete" aria-label="Delete person" data-delete-person disabled>
                     <i class="fa-regular fa-trash-can"></i>
                 </button>
+
+                <button type="button" class="btn-secondary edit-only" data-cancel-edit>Cancel</button>
+                <button type="submit" class="btn-primary edit-only" form="profile-form" data-save-profile>Save Changes</button>
             </div>
         </div>
 
-        <p id="person-state" role="status"></p><p id="person-error" role="alert"></p><div id="person-content" hidden><section class="person-profile-header">
+        <p id="person-state" role="status"></p><p id="person-error" role="alert"></p><div id="person-content" hidden><form id="profile-form" aria-label="Person profile"><section class="person-profile-header">
             <div class="avatar avatar-xl" data-person-avatar></div>
 
             <div class="profile-header-details">
                 <h1 data-person-name>Person Name</h1>
-                <span class="pronouns" data-person-pronouns>pronouns</span>
-                <div data-person-category></div>
-                <p class="role-company" data-person-role-company>Role - Company</p>
+                <div class="profile-name-fields edit-only">
+                    <div class="form-group">
+                        <label for="person-first-name">FIRST NAME *</label>
+                        <input type="text" id="person-first-name" name="firstName" autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="person-middle-name">MIDDLE NAME</label>
+                        <input type="text" id="person-middle-name" name="middleName" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="person-last-name">LAST NAME</label>
+                        <input type="text" id="person-last-name" name="lastName" autocomplete="off">
+                    </div>
+                </div>
+                <span class="pronouns view-only" data-person-pronouns>pronouns</span>
+                <div class="view-only" data-person-category></div>
+                <p class="role-company view-only" data-person-role-company>Role - Company</p>
             </div>
         </section>
 
@@ -63,25 +81,69 @@
                 <h3 class="group-title">CONTACT</h3>
 
                 <div class="detail-item">
-                    <label>EMAIL</label>
-                    <a href="#" class="link-text" data-person-email>
+                    <label for="person-email-0">EMAIL</label>
+                    <a href="#" class="link-text view-only" data-person-email>
                         <i class="fa-regular fa-envelope"></i> email@example.com
                     </a>
+                    <div class="form-group edit-only">
+                        <div class="multi-input-list" data-multi="email" data-type="email" data-label="email" data-placeholder="email@example.com"></div>
+                        <button type="button" class="btn-add-entry" data-add-entry="email">+ Add email</button>
+                    </div>
                 </div>
 
                 <div class="detail-item">
-                    <label>PHONE</label>
-                    <p data-person-phone><i class="fa-solid fa-phone"></i> Phone</p>
+                    <label for="person-phone-0">PHONE</label>
+                    <p class="view-only" data-person-phone><i class="fa-solid fa-phone"></i> Phone</p>
+                    <div class="form-group edit-only">
+                        <div class="multi-input-list" data-multi="phone" data-type="tel" data-label="phone number" data-placeholder="+00 000 000 0000"></div>
+                        <button type="button" class="btn-add-entry" data-add-entry="phone">+ Add phone</button>
+                    </div>
                 </div>
 
                 <div class="detail-item">
-                    <label>LOCATION</label>
-                    <p data-person-location><i class="fa-solid fa-location-dot"></i> Location</p>
+                    <label id="person-location-label">LOCATION</label>
+                    <p class="view-only" data-person-location><i class="fa-solid fa-location-dot"></i> Location</p>
+                    <details class="location-fields edit-only" data-location-fields>
+                        <summary aria-labelledby="person-location-label person-location-summary">
+                            <span id="person-location-summary" data-location-summary></span>
+                            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                        </summary>
+                        <div class="profile-fields">
+                            <div class="form-group">
+                                <label class="sub-field-label" for="person-street">Street address</label>
+                                <input type="text" id="person-street" name="locationStreet" placeholder="House/unit no., street, barangay" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label class="sub-field-label" for="person-city">City / municipality</label>
+                                <input type="text" id="person-city" name="locationCity" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label class="sub-field-label" for="person-province">Province / state</label>
+                                <input type="text" id="person-province" name="locationProvinceOrState" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label class="sub-field-label" for="person-country">Country</label>
+                                <input type="text" id="person-country" name="locationCountry" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label class="sub-field-label" for="person-location-notes">Location notes</label>
+                                <textarea id="person-location-notes" name="locationNotes" rows="2" placeholder="Landmarks, directions, gate code..."></textarea>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <div class="detail-item">
-                    <label>PREFERRED CONTACT</label>
-                    <p data-person-preferred-contact>Preferred contact</p>
+                    <label for="person-preferred-contact">PREFERRED CONTACT</label>
+                    <p class="view-only" data-person-preferred-contact>Preferred contact</p>
+                    <div class="form-group edit-only">
+                        <select id="person-preferred-contact" name="preferredContact">
+                            <option value="">Not specified</option>
+                            <option value="Email">Email</option>
+                            <option value="Phone">Phone</option>
+                            <option value="Message">Message</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -89,18 +151,42 @@
                 <h3 class="group-title">PERSONAL</h3>
 
                 <div class="detail-item">
-                    <label>BIRTHDAY</label>
-                    <p data-person-birthday>Birthday</p>
+                    <label for="person-birthday">BIRTHDAY</label>
+                    <p class="view-only" data-person-birthday>Birthday</p>
+                    <div class="form-group edit-only">
+                        <input type="date" id="person-birthday" name="birthday" aria-describedby="person-age">
+                        <small class="sub-label" id="person-age" data-person-age aria-live="polite"></small>
+                    </div>
                 </div>
 
                 <div class="detail-item">
-                    <label>PRONOUNS</label>
-                    <p data-person-pronouns-detail>Pronouns</p>
+                    <label for="person-pronouns">PRONOUNS</label>
+                    <p class="view-only" data-person-pronouns-detail>Pronouns</p>
+                    <div class="profile-fields edit-only">
+                        <div class="form-group">
+                            <select id="person-pronouns" name="pronouns">
+                                <option value="">Not specified</option>
+                                <option value="she/her">she/her</option>
+                                <option value="he/him">he/him</option>
+                                <option value="they/them">they/them</option>
+                                <option value="she/they">she/they</option>
+                                <option value="he/they">he/they</option>
+                                <option value="custom">Custom…</option>
+                            </select>
+                        </div>
+                        <div class="form-group" hidden>
+                            <label class="sub-field-label" for="person-custom-pronouns">Custom pronouns</label>
+                            <input type="text" id="person-custom-pronouns" name="customPronouns" placeholder="e.g. xe/xem" autocomplete="off" disabled>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="detail-item">
-                    <label>OCCUPATION</label>
-                    <p data-person-occupation>Occupation</p>
+                    <label for="person-occupation">OCCUPATION</label>
+                    <p class="view-only" data-person-occupation>Occupation</p>
+                    <div class="form-group edit-only">
+                        <input type="text" id="person-occupation" name="occupation">
+                    </div>
                 </div>
             </div>
 
@@ -108,64 +194,100 @@
                 <h3 class="group-title">RELATIONSHIP</h3>
 
                 <div class="detail-item">
-                    <label>CATEGORY</label>
-                    <div data-person-category-detail></div>
+                    <label for="person-category">CATEGORY</label>
+                    <div class="view-only" data-person-category-detail></div>
+                    <div class="profile-fields edit-only">
+                        <div class="form-group">
+                            <select id="person-category" name="category" required>
+                                <option value="" disabled>Select category</option>
+                                <option value="Friend">Friend</option>
+                                <option value="Mentor">Mentor</option>
+                                <option value="Coworker">Coworker</option>
+                                <option value="Professional">Professional</option>
+                                <option value="Family">Family</option>
+                                <option value="Classmate">Classmate</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group" data-custom-category hidden>
+                            <label class="sub-field-label" for="person-custom-category">Custom relationship</label>
+                            <input type="text" id="person-custom-category" name="customCategory" placeholder="e.g. Neighbor, Teammate, Client" disabled>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="detail-item">
-                    <label>WORKPLACE / SCHOOL</label>
-                    <p data-person-workplace>Workplace</p>
+                    <label for="person-workplace">WORKPLACE / SCHOOL</label>
+                    <p class="view-only" data-person-workplace>Workplace</p>
+                    <div class="form-group edit-only">
+                        <input type="text" id="person-workplace" name="workplace">
+                    </div>
                 </div>
 
                 <div class="detail-item">
-                    <label>HOW YOU MET</label>
-                    <p data-person-how-met>How you met</p>
+                    <label for="person-how-met">HOW YOU MET</label>
+                    <p class="view-only" data-person-how-met>How you met</p>
+                    <div class="form-group edit-only">
+                        <textarea id="person-how-met" name="howMet" rows="2"></textarea>
+                    </div>
                 </div>
 
                 <div class="detail-item">
-                    <label>DATE YOU MET</label>
-                    <p data-person-date-met>Date met</p>
+                    <label for="person-date-met">DATE YOU MET</label>
+                    <p class="view-only" data-person-date-met>Date met</p>
+                    <div class="form-group edit-only">
+                        <input type="date" id="person-date-met" name="dateMet">
+                    </div>
                 </div>
             </div>
         </section>
 
         <section class="person-tags-grid">
             <div class="detail-group">
-                <h3 class="group-title">INTERESTS</h3>
-                <div class="tags-list" data-person-interests></div>
+                <h3 class="group-title" id="interests-title">INTERESTS</h3>
+                <div class="tags-list view-only" data-person-interests></div>
+                <div class="tag-editor edit-only" data-tag-editor="interests" data-label="interest" aria-labelledby="interests-title"></div>
             </div>
 
             <div class="detail-group">
-                <h3 class="group-title">SKILLS</h3>
-                <div class="tags-list" data-person-skills></div>
+                <h3 class="group-title" id="skills-title">SKILLS</h3>
+                <div class="tags-list view-only" data-person-skills></div>
+                <div class="tag-editor edit-only" data-tag-editor="skills" data-label="skill" aria-labelledby="skills-title"></div>
             </div>
 
             <div class="detail-group">
-                <h3 class="group-title">SHARED TOPICS</h3>
-                <div class="tags-list" data-person-shared-topics></div>
+                <h3 class="group-title" id="shared-topics-title">SHARED TOPICS</h3>
+                <div class="tags-list view-only" data-person-shared-topics></div>
+                <div class="tag-editor edit-only" data-tag-editor="sharedTopics" data-label="shared topic" aria-labelledby="shared-topics-title"></div>
             </div>
 
             <div class="detail-group">
                 <h3 class="group-title">LIKES &amp; DISLIKES</h3>
 
                 <div class="tag-category">
-                    <label>LIKES</label>
-                    <div class="tags-list" data-person-likes></div>
+                    <label id="likes-title">LIKES</label>
+                    <div class="tags-list view-only" data-person-likes></div>
+                    <div class="tag-editor edit-only" data-tag-editor="likes" data-label="like" aria-labelledby="likes-title"></div>
                 </div>
 
                 <div class="tag-category">
-                    <label>DISLIKES</label>
-                    <div class="tags-list" data-person-dislikes></div>
+                    <label id="dislikes-title">DISLIKES</label>
+                    <div class="tags-list view-only" data-person-dislikes></div>
+                    <div class="tag-editor edit-only" data-tag-editor="dislikes" data-label="dislike" aria-labelledby="dislikes-title"></div>
                 </div>
             </div>
 
             <div class="detail-group notes-block notes-card">
-                <h3 class="group-title">NOTES</h3>
-                <p data-person-notes></p>
+                <h3 class="group-title" id="notes-title">NOTES</h3>
+                <p class="view-only" data-person-notes></p>
+                <div class="form-group edit-only">
+                    <textarea id="person-notes" name="notes" rows="5" aria-labelledby="notes-title" placeholder="Conversation starters, personality notes, important context..."></textarea>
+                </div>
             </div>
         </section>
+        </form>
 
-        <section class="bottom-sections-grid">
+        <section class="bottom-sections-grid" data-profile-locked>
             <div class="card-box">
                 <div class="card-box-header">
                     <h2>REMINDERS</h2>
@@ -187,8 +309,6 @@
         </section>
         </div>
     </main>
-
-    <%- include('../partials/person-modal') %>
 
     <div class="modal-overlay" id="add-reminder-modal">
         <div class="modal-content" style="max-width: 450px;" role="dialog" aria-modal="true" aria-label="add reminder">

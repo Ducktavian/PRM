@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -87,8 +87,18 @@ export async function launchBrowser() {
         const page = {
             async goto(url) {
                 const loaded = waitForEvent(sessionId, 'Page.loadEventFired');
-                await call('Page.navigate', { url });
-                await loaded;
+                const leave = message => {
+                    if (message.sessionId === sessionId && message.method === 'Page.javascriptDialogOpening' && message.params.type === 'beforeunload') {
+                        call('Page.handleJavaScriptDialog', { accept: true }).catch(() => {});
+                    }
+                };
+                listeners.add(leave);
+                try {
+                    await call('Page.navigate', { url });
+                    await loaded;
+                } finally {
+                    listeners.delete(leave);
+                }
             },
             async eval(fn, ...args) {
                 const { result, exceptionDetails } = await call('Runtime.evaluate', {
@@ -100,7 +110,9 @@ export async function launchBrowser() {
             },
             async center(selector) {
                 const point = await page.eval(s => {
-                    const r = document.querySelector(s)?.getBoundingClientRect();
+                    const element = document.querySelector(s);
+                    element?.scrollIntoView({ block: 'center', inline: 'center' });
+                    const r = element?.getBoundingClientRect();
                     return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 };
                 }, selector);
                 if (!point) throw new Error(`No element for ${selector}`);
@@ -122,6 +134,22 @@ export async function launchBrowser() {
                 const { root } = await call('DOM.getDocument');
                 const { nodeId } = await call('DOM.querySelector', { nodeId: root.nodeId, selector });
                 await call('DOM.setFileInputFiles', { nodeId, files });
+            },
+            async type(text) { await call('Input.insertText', { text }); },
+            async press(key) {
+                const codes = { Enter: 13, Tab: 9, Escape: 27, Backspace: 8 };
+                const params = { key, code: key, windowsVirtualKeyCode: codes[key] ?? 0 };
+                await call('Input.dispatchKeyEvent', { type: 'keyDown', ...params, text: key === 'Enter' ? '\r' : undefined });
+                await call('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
+            },
+            waitFor: method => waitForEvent(sessionId, method),
+            handleDialog: accept => call('Page.handleJavaScriptDialog', { accept }),
+            async viewport(width, height, mobile = false) {
+                await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+            },
+            async screenshot(path, fullPage = false) {
+                const { data } = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: fullPage });
+                await writeFile(path, Buffer.from(data, 'base64'));
             },
             close: () => send('Target.closeTarget', { targetId }),
         };
