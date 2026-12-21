@@ -1,7 +1,8 @@
 import { getDocument, readDocument, updateDocument, peopleURL, navigateWithinApp } from './document-access.js';
-import { getFullName, formatLocation, renderSafeAvatar, renderCategoryBadge, formatDate, parseDate, renderTags, escapeHTML, renderReminder } from './helpers.js';
-import { requirePerson, deletePerson, requireReminder, saveReminder } from './models.js';
-import { initPersonModal } from './person-modal.js';
+import { getFullName, formatLocation, renderSafeAvatar, renderCategoryBadge, formatDate, getAge, renderTags, escapeHTML, renderReminder } from './helpers.js';
+import { requirePerson, deletePerson, requireReminder, saveReminder, savePerson } from './models.js';
+import { initDialogs } from './dialogs.js';
+import { initProfileEditor } from './profile-editor.js';
 import { showToast, showErrorToast, dismissToasts, toastAfterNavigation } from '../toast.js';
 const personId = new URLSearchParams(location.search).get('id');
 const select = selector => document.querySelector(selector);
@@ -36,11 +37,8 @@ function render() {
     html('[data-person-location]', `<i class="fa-solid fa-location-dot"></i> ${escapeHTML(formatLocation(contact.location) || 'Not provided')}${locationNotes ? `<small class="location-notes">${escapeHTML(locationNotes)}</small>` : ''}`);
     text('[data-person-preferred-contact]', contact.preferredContact || 'Not provided');
     let birthday = formatDate(personalInfo.birthday);
-    const birth = parseDate(personalInfo.birthday), today = new Date();
-    if (birth && birth <= today) {
-        const passed = today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
-        birthday += ` - ${today.getFullYear() - birth.getFullYear() - (passed ? 0 : 1)} years old`;
-    }
+    const age = getAge(personalInfo.birthday);
+    if (age !== null) birthday += ` - ${age} years old`;
     text('[data-person-birthday]', birthday || 'Not provided');
     text('[data-person-pronouns-detail]', personalInfo.pronouns || 'Not provided');
     text('[data-person-occupation]', personalInfo.occupation || 'Not provided');
@@ -69,8 +67,17 @@ async function commit(mutator, success = render, error = pageError, message = 'C
     }
     catch (failure) { showErrorToast(failure, { title: 'Could not save changes', action }); return false; }
 }
-const modal = initPersonModal(render);
-select('[data-edit-person]').addEventListener('click', () => modal.openEdit(current()));
+initDialogs();
+const editButton = select('[data-edit-person]');
+const editor = initProfileEditor({
+    form: select('#profile-form'),
+    container: select('main'),
+    saveButton: select('[data-save-profile]'),
+    cancelButton: select('[data-cancel-edit]'),
+    onSave: values => commit(document => { savePerson(document, values, personId); }, render, pageError, 'Person updated.', `save-person:${personId}`),
+    onExit: () => { render(); editButton.focus(); },
+});
+editButton.addEventListener('click', () => editor.start(current()));
 select('[data-delete-person]').addEventListener('click', () => { location.hash = 'delete-person-modal'; });
 select('#delete-person-modal .delete-confirm').addEventListener('click', async event => {
     const button = event.currentTarget;

@@ -16,6 +16,12 @@ export function parseDate(value) {
     const date = new Date(`${value}T00:00:00`);
     return Number.isNaN(date.getTime()) || date.getFullYear() !== +value.slice(0, 4) || date.getMonth() + 1 !== +value.slice(5, 7) || date.getDate() !== +value.slice(8) ? null : date;
 }
+export function getAge(value, today = new Date()) {
+    const birth = parseDate(value);
+    if (!birth || birth > today) return null;
+    const passed = today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
+    return today.getFullYear() - birth.getFullYear() - (passed ? 0 : 1);
+}
 export const formatDate = value => parseDate(value)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) || '';
 export const getLatestInteraction = p => [...(p.interactions || [])].filter(i => parseDate(i.date)).sort((a, b) => b.date.localeCompare(a.date) || (b.time || '').localeCompare(a.time || ''))[0];
 export const renderTags = (items = []) => items.map(i => `<span class="tag">${escapeHTML(i)}</span>`).join('') || 'None added.';

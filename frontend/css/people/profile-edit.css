@@ -1,0 +1,215 @@
+.person-view-page .main-content:not(.is-editing) .edit-only,
+.person-view-page .main-content.is-editing .view-only {
+    display: none;
+}
+
+.person-view-page .main-content.is-editing .top-nav-actions {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: -12px 0 1.5rem;
+    padding: 12px 0;
+    background: var(--main-bg);
+    border-bottom: 1px solid #E3DFE7;
+}
+
+.person-view-page .main-content.is-editing [data-person-name] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.person-view-page .main-content.is-editing .profile-header-details {
+    flex: 1;
+    min-width: 0;
+}
+
+#profile-form :is(input, select, textarea, button) {
+    font-family: inherit;
+}
+
+#profile-form .form-group[hidden] {
+    display: none;
+}
+
+#profile-form .form-group label {
+    letter-spacing: normal;
+}
+
+#profile-form .form-group :is(input, select, textarea) {
+    min-height: 36px;
+    padding: 6px 10px;
+    border-width: 1px;
+    border-radius: 6px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+#profile-form .form-group select {
+    padding-right: 32px;
+    background-position: right 10px center;
+}
+
+#profile-form .multi-input-list {
+    gap: 6px;
+}
+
+#profile-form .btn-remove-entry {
+    width: 36px;
+    height: 36px;
+    border-width: 1px;
+    border-radius: 6px;
+    font-size: 18px;
+}
+
+#profile-form .btn-add-entry {
+    margin-top: 4px;
+}
+
+.person-view-page [data-profile-locked][inert] {
+    opacity: 0.55;
+}
+
+.profile-name-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.profile-fields {
+    display: grid;
+    gap: 8px;
+}
+
+#profile-form .detail-item .sub-field-label {
+    margin-bottom: 2px;
+    font-weight: 400;
+    color: #4B5563;
+    text-transform: none;
+}
+
+.location-fields summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: #ffffff;
+    color: #211F26;
+    font-size: 16px;
+    line-height: 1.5;
+    list-style: none;
+    cursor: pointer;
+}
+
+.location-fields summary::-webkit-details-marker {
+    display: none;
+}
+
+.location-fields summary span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.location-fields summary i {
+    font-size: 12px;
+    color: #4B5563;
+    transition: transform 0.15s ease;
+}
+
+.location-fields[open] summary i {
+    transform: rotate(180deg);
+}
+
+.location-fields summary:focus-visible {
+    outline: 2px solid #6E5BCF;
+    outline-offset: 1px;
+}
+
+.location-fields .profile-fields {
+    margin-top: 8px;
+}
+
+.tag-editor {
+    display: grid;
+    gap: 12px;
+}
+
+.tag-editor .tags-list:empty {
+    display: none;
+}
+
+.tag-editable {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-right: 4px;
+}
+
+.tag-remove {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #4B5563;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.tag-remove:hover {
+    background: #E3DFE7;
+    color: #211F26;
+}
+
+.tag-remove:focus-visible {
+    outline: 2px solid #6E5BCF;
+    outline-offset: 1px;
+}
+
+.person-view-page .tag-editor-input {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.person-view-page .tag-editor-input input {
+    flex: 1;
+    min-width: 0;
+}
+
+.person-view-page .tag-editor-input .btn-add-entry {
+    flex-shrink: 0;
+    margin-top: 0;
+}
+
+@media (max-width: 768px) {
+    .profile-name-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .person-view-page .main-content.is-editing .top-nav-actions {
+        margin: -8px 0 16px;
+        padding: 8px 0;
+    }
+
+    .tag-remove {
+        width: 28px;
+        height: 28px;
+    }
+}

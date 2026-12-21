@@ -1,5 +1,5 @@
 import { parseDate, LOCATION_FIELDS, locationInputName } from './helpers.js';
-const lists = ['interests', 'skills', 'likes', 'dislikes', 'sharedTopics'];
+export const LIST_FIELDS = ['interests', 'skills', 'likes', 'dislikes', 'sharedTopics'];
 // Categories offered in the form. Anything else is a custom relationship typed
 // in after choosing "Other", and is stored as the category itself.
 export const STANDARD_CATEGORIES = ['Friend', 'Mentor', 'Coworker', 'Professional', 'Family', 'Classmate', 'Other'];
@@ -18,7 +18,7 @@ export function buildPerson(values, existing = null) {
             preferredContact: read('preferredContact') },
         personalInfo: { ...existing?.personalInfo, birthday: read('birthday'), pronouns: read('pronouns'), gender: existing?.personalInfo.gender ?? '', occupation: read('occupation') },
         relationship: { ...existing?.relationship, category, workplaceOrSchool: read('workplace'), howYouMet: read('howMet'), dateYouMet: read('dateMet') },
-        ...Object.fromEntries(lists.map(key => [key, existing && read(key) === existing[key].join(', ') ? [...existing[key]] : read(key).split(',').map(i => i.trim()).filter(Boolean)])),
+        ...Object.fromEntries(LIST_FIELDS.map(key => [key, existing && read(key) === existing[key].join(', ') ? [...existing[key]] : read(key).split(',').map(i => i.trim()).filter(Boolean)])),
         notes: read('notes'), reminders: existing?.reminders ?? [], interactions: existing?.interactions ?? []
     };
 }
